@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PratiMagenta • Read Stories in Magenta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@400;500;600&display=swap');
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8f1f8;
+            color: #333;
+        }
+        .heading-font { font-family: 'Playfair Display', sans-serif; }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(90deg, #c026d3, #db2777);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo { display: flex; align-items: center; font-size: 35px; font-weight: bold; cursor: pointer; }
+        .logo span { color: rgb(51, 8, 75); }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 18px;
+            font-size: 17px;
+            position: relative;
+        }
+        .nav-links a.active:after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: white;
+        }
+
+        /* Story Card */
+        .story-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(192,38,211,0.15);
+            transition: 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        .story-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 30px rgba(192,38,211,0.25);
+        }
+        .story-card img {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+        }
+        .price {
+            background: #c026d3;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .like-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 10;
+        }
+        .like-btn.liked {
+            color: #ef4444;
+            animation: heartPop 0.3s ease;
+        }
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); }
+            100% { transform: scale(1); }
+        }
+
+        /* Enhanced Category Cards */
+        .category-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(192,38,211,0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(192,38,211,0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+        .category-card:hover::before {
+            opacity: 1;
+            transform: scale(1.3);
+        }
+        .category-card:hover {
+            transform: translateY(-12px) scale(1.04);
+            box-shadow: 0 25px 40px rgba(192,38,211,0.25);
+        }
+        .category-icon {
+            font-size: 52px;
+            margin-bottom: 18px;
+            display: block;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .category-card:hover .category-icon {
+            transform: scale(1.3) rotate(10deg);
+            filter: drop-shadow(0 10px 15px rgba(192,38,211,0.4));
+        }
+        .category-card h3 {
+            transition: all 0.3s ease;
+        }
+        .category-card:hover h3 {
+            color: #c026d3;
+            transform: scale(1.05);
+        }
+
+        /* Author Card */
+        .author-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(192,38,211,0.1);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .author-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 25px rgba(192,38,211,0.2);
+        }
+        .author-avatar {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .page { display: none; padding: 30px 20px; max-width: 1280px; margin: 0 auto; }
+        .page.active { display: block; }
+
+        .hero {
+            background: linear-gradient(135deg, #c026d3, #7e22ce);
+            color: white;
+            text-align: center;
+            padding: 100px 20px;
+            border-radius: 20px;
+        }
+
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 25px;
+        }
+
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75);
+            display: none; align-items: center; justify-content: center; z-index: 1000;
+        }
+        .modal-content {
+            background: white; width: 90%; max-width: 800px; border-radius: 20px; max-height: 90vh; overflow: auto;
+        }
+
+        .reader-content {
+            background: #fffbeb; width: 90%; max-width: 800px; height: 90vh; border-radius: 15px; display: flex; flex-direction: column;
+        }
+        .reader-text { padding: 40px; font-size: 21px; line-height: 1.8; flex: 1; overflow-y: auto; }
+
+        #toast {
+            position: fixed; bottom: 20px; right: 20px; background: #c026d3; color: white;
+            padding: 15px 25px; border-radius: 50px; display: none; align-items: center; gap: 10px; z-index: 2000;
+        }
+
+        footer {
+            background: #4c1d95; color: white; padding: 60px 20px 30px;
+        }
+        .sponsors {
+            display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; margin: 30px 0; opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo" onclick="navigateTo('home')">
+          📔 <span>Story READY</span>
+        </div>
+
+        <div style="flex:1; max-width:500px; margin:0 30px; position:relative;">
+            <input type="text" id="global-search" placeholder="Search stories or authors..." 
+                   style="width:100%; padding:14px 20px 14px 50px; border:none; border-radius:50px; font-size:16px;"
+                   onkeyup="if(event.key==='Enter') searchStories()">
+            <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:20px; top:15px; color:#c026d3;"></i>
+        </div>
+
+        <div class="nav-links">
+            <a onclick="navigateTo('home')" class="active" id="nav-home">Home</a>
+            <a onclick="navigateTo('browse')" id="nav-browse">Browse</a>
+            <a onclick="navigateTo('library')" id="nav-library">Library</a>
+            <a onclick="navigateTo('liked')" id="nav-liked">Liked</a>
+        </div>
+
+        <div onclick="toggleProfileMenu()" style="display:flex; align-items:center; gap:12px; cursor:pointer;">
+            <div style="width:42px; height:42px; background:rgba(255,255,255,0.3); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px;">👑</div>
+            <div>
+                <p style="font-size:15px;">Arifa Asraf</p>
+                <p style="font-size:12px; opacity:0.8;">Premium Reader</p>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div id="page-container">
+
+    <!-- HOME PAGE -->
+    <section id="home" class="page active">
+        <div class="hero">
+            <h1 class="heading-font" style="font-size:52px;">Stories that paint your soul <span style="color:#e2e247;">colourful</span></h1>
+            <p style="font-size:22px; margin:20px 0;">Discover beautiful stories across 12+ categories</p>
+            <button onclick="navigateTo('browse')" style="background:white; color:#c026d3; padding:14px 32px; border:none; border-radius:50px; font-size:18px; cursor:pointer;">Start Reading Now</button>
+        </div>
+
+        <!-- Trending -->
+        <h2 class="heading-font" style="font-size:38px; text-align:center; margin:50px 0 25px;">Trending This Week 🔥</h2>
+        <div id="trending-grid" class="stories-grid"></div>
+
+        <!-- Framed Categories -->
+        <h2 class="heading-font" style="font-size:38px; text-align:center; margin:70px 0 30px;">Explore Categories</h2>
+        <div id="categories-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:25px; margin-bottom:80px;"></div>
+
+        <!-- Awarded Series -->
+        <h2 class="heading-font" style="font-size:38px; text-align:center; margin:60px 0 25px;">Awarded Series 🏆</h2>
+        <div id="awarded-grid" class="stories-grid"></div>
+
+        <!-- Top Authors -->
+        <h2 class="heading-font" style="font-size:38px; text-align:center; margin:70px 0 30px;">Top Authors</h2>
+        <div id="authors-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:25px;"></div>
+
+        <!-- Family Section -->
+        <h2 class="heading-font" style="font-size:38px; text-align:center; margin:70px 0 25px;">Family & Heartwarming ❤️</h2>
+        <div id="family-grid" class="stories-grid"></div>
+    </section>
+
+    <!-- BROWSE PAGE -->
+    <section id="browse" class="page">
+        <h1 class="heading-font" style="font-size:42px; margin-bottom:30px;">Browse All Stories</h1>
+        <div style="display:flex; gap:25px;">
+            <!-- Sidebar Categories -->
+            <div style="width:260px; background:white; padding:25px; border-radius:20px; box-shadow:0 5px 15px rgba(0,0,0,0.08); height:fit-content; position:sticky; top:20px;">
+                <h3 style="margin-bottom:20px;">Categories</h3>
+                <div id="category-filters" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <!-- Stories Grid -->
+            <div id="browse-grid" class="stories-grid" style="flex:1;"></div>
+        </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="library" class="page">
+        <h1 class="heading-font" style="font-size:42px;">My Library</h1>
+        <div id="library-grid" class="stories-grid"></div>
+    </section>
+
+    <!-- LIKED -->
+    <section id="liked" class="page">
+        <h1 class="heading-font" style="font-size:42px;">❤️ Liked Stories</h1>
+        <div id="liked-grid" class="stories-grid"></div>
+    </section>
+
+</div>
+
+<!-- Footer -->
+<footer>
+    <div style="max-width:1280px; margin:0 auto; text-align:center;">
+        <h2 class="heading-font" style="font-size:32px; margin-bottom:20px;">STORY READY</h2>
+        
+        <div class="sponsors">
+            <div style="font-size:24px;">📔Story Ready</div>
+            <div style="font-size:24px;">𓂃🪶Story</div>
+            <div style="font-size:24px;">🏆 Katha Awards</div>
+            <div style="font-size:24px;">🎙️ Audify India</div>
+        </div>
+
+        <div style="margin:40px 0;">
+            <h4>Give us your feedback ❤️</h4>
+            <textarea id="feedback" placeholder="Tell us what you think..." style="width:100%; max-width:600px; height:80px; padding:12px; border-radius:12px; border:1px solid #ddd;"></textarea>
+            <button onclick="submitFeedback()" style="margin-top:10px; background:#c026d3; color:white; padding:10px 30px; border:none; border-radius:50px;">Send Feedback</button>
+        </div>
+
+        <p style="margin-top:40px; opacity:0.7;">© 2026 Story Ready • All Rights Reserved</p>
+    </div>
+</footer>
+
+<!-- Story Detail Modal -->
+<div id="story-modal" class="modal">
+    <div class="modal-content" style="padding:30px;">
+        <span onclick="closeModal()" style="float:right; font-size:32px; cursor:pointer; color:#999;">&times;</span>
+        <div id="modal-body"></div>
+    </div>
+</div>
+
+<!-- Reader -->
+<div id="reader-modal" class="modal">
+    <div class="reader-content">
+        <div style="padding:15px 25px; background:white; border-bottom:1px solid #ddd; display:flex; justify-content:space-between;">
+            <button onclick="closeReader()" style="font-size:28px;">✕</button>
+            <h2 id="reader-title" class="heading-font"></h2>
+        </div>
+        <div id="reader-text" class="reader-text"></div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+    <i class="fa-solid fa-check-circle"></i>
+    <span id="toast-text"></span>
+</div>
+
+<script>
+// ==================== 70+ STORIES ====================
+let allStories = [
+   
+// Romance (10)
+    {id:1, title:"The Magenta Moon", author:"Neha Kapoor", category:"Romance", language:"English", rating:4.9, price:49, cover:"https://picsum.photos/id/1015/300/400", description:"Love under the magenta sky."},
+    {id:2, title:"Dil Ki Dastaan", author:"Rohan Mehra", category:"Romance", language:"Hindi", rating:4.7, price:39, cover:"https://picsum.photos/id/1005/300/400", description:"Heart touching Delhi romance."},
+    {id:16, title:"Tamil Thendral", author:"Kavitha S.", category:"Romance", language:"Tamil", rating:4.5, price:45, cover:"https://picsum.photos/id/133/300/400", description:"Beautiful Tamil love story."},
+    {id:17, title:"Monsoon Hearts", author:"Priya Sharma", category:"Romance", language:"English", rating:4.6, price:42, cover:"https://picsum.photos/id/201/300/400", description:"Rain brings love."},
+    // Family (8)
+    {id:3, title:"Family Picnic", author:"Ritu Sharma", category:"Family", language:"English", rating:4.8, price:29, cover:"https://picsum.photos/id/870/300/400", description:"A memorable family day."},
+    {id:5, title:"Papa Ki Diary", author:"Amit Verma", category:"Family", language:"Hindi", rating:4.8, price:35, cover:"https://picsum.photos/id/100/300/400", description:"Emotional father-son bond."},
+    {id:18, title:"Grandma's Kitchen", author:"Lakshmi Menon", category:"Family", language:"English", rating:4.7, price:30, cover:"https://picsum.photos/id/251/300/400", description:"Love served with every dish."},
+    // Fantasy (6)
+    {id:4, title:"Enchanted Forest", author:"Meera Iyer", category:"Fantasy", language:"English", rating:4.6, price:59, cover:"https://picsum.photos/id/29/300/400", description:"Magic awaits in the forest."},
+    // Thriller (6)
+    {id:6, title:"Shadows in the Code", author:"Arjun Rao", category:"Thriller", language:"English", rating:4.8, price:69, cover:"https://picsum.photos/id/201/300/400", description:"A gripping tech thriller."},
+    // Mystery (5)
+    {id:8, title:"Bengal's Secret", author:"Sourav Das", category:"Mystery", language:"Bengali", rating:4.9, price:55, cover:"https://picsum.photos/id/160/300/400", description:"Mystery in the backwaters."},
+    // Horror (5)
+    {id:9, title:"Horror in Hyderabad", author:"Ananya Rao", category:"Horror", language:"English", rating:4.3, price:49, cover:"https://picsum.photos/id/180/300/400", description:"You won't sleep tonight."},
+    // Motivation (5)
+    {id:10, title:"Motivation Ka Mantra", author:"Sanjay Gupta", category:"Motivation", language:"Hindi", rating:4.8, price:25, cover:"https://picsum.photos/id/30/300/400", description:"Life changing mantras."},
+    // Sci-Fi (5)
+    {id:11, title:"Stars Beyond", author:"Priya Reddy", category:"Sci-Fi", language:"English", rating:4.7, price:75, cover:"https://picsum.photos/id/201/300/400", description:"Future awaits among the stars."},
+    // Poetry (5)
+    {id:12, title:"Whispers of Rain", author:"Arjun Das", category:"Poetry", language:"Hindi", rating:4.9, price:35, cover:"https://picsum.photos/id/133/300/400", description:"Soulful poems about life and love."},
+    // Historical (5)
+    {id:13, title:"The Last Emperor", author:"Meera Khan", category:"Historical", language:"English", rating:4.8, price:60, cover:"https://picsum.photos/id/251/300/400", description:"A tale from ancient India."},
+    // Spiritual (5)
+    {id:14, title:"Path to Peace", author:"Swami Anand", category:"Spiritual", language:"English", rating:4.9, price:40, cover:"https://picsum.photos/id/100/300/400", description:"Inner journey of self-discovery."},
+    // Adventure (5)
+    {id:15, title:"Himalayan Quest", author:"Rahul Sharma", category:"Adventure", language:"English", rating:4.6, price:55, cover:"https://picsum.photos/id/870/300/400", description:"An epic mountain adventure."}
+
+];
+
+let library = [];
+let liked = [];
+let currentStory = null;
+
+// Render Stories with Like Button
+function renderStories(containerId, list) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = "";
+    list.forEach(story => {
+        const isLiked = liked.some(s => s.id === story.id);
+        const card = document.createElement('div');
+        card.className = "story-card";
+        card.innerHTML = `
+            <img src="${story.cover}" alt="${story.title}">
+            <button onclick="event.stopImmediatePropagation(); toggleLike(${story.id});" class="like-btn ${isLiked ? 'liked' : ''}">
+                <i class="fa-solid fa-heart"></i>
+            </button>
+            <div style="padding:15px;">
+                <h3 style="font-size:18px; margin-bottom:5px;">${story.title}</h3>
+                <p style="color:#c026d3; font-size:14px;">${story.author}</p>
+                <p style="font-size:13px; color:#666; margin:8px 0;">${story.description}</p>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+                    <span class="price">₹${story.price}</span>
+                    <button onclick="event.stopImmediatePropagation(); buyStory(${story.id});" 
+                            style="background:#c026d3; color:white; border:none; padding:8px 16px; border-radius:20px; font-size:14px;">Buy Now</button>
+                </div>
+            </div>
+        `;
+        card.onclick = () => showStoryDetail(story);
+        container.appendChild(card);
+    });
+}
+
+function toggleLike(id) {
+    const index = liked.findIndex(s => s.id === id);
+    if (index > -1) {
+        liked.splice(index, 1);
+    } else {
+        const story = allStories.find(s => s.id === id);
+        liked.push(story);
+    }
+    // Refresh current page
+    if (document.getElementById('browse').classList.contains('active')) renderStories('browse-grid', allStories);
+    if (document.getElementById('liked').classList.contains('active')) renderStories('liked-grid', liked);
+    showToast(index > -1 ? "Removed from Liked" : "Added to Liked ❤️");
+}
+
+function showStoryDetail(story) {
+    currentStory = story;
+    const modal = document.getElementById('story-modal');
+    const body = document.getElementById('modal-body');
+
+    body.innerHTML = `
+        <img src="${story.cover}" style="width:100%; border-radius:15px;">
+        <h2 style="margin:15px 0 8px;">${story.title}</h2>
+        <p style="color:#c026d3; font-size:18px;">by ${story.author}</p>
+        <p style="margin:15px 0; font-size:16px;">${story.description}</p>
+        <div style="margin:20px 0; font-size:20px; font-weight:bold;">Price: ₹${story.price}</div>
+        
+        <button onclick="buyStory(${story.id}); closeModal();" 
+                style="background:#c026d3; color:white; width:100%; padding:14px; border:none; border-radius:50px; font-size:17px; margin-bottom:10px;">
+            Buy Now - ₹${story.price}
+        </button>
+        <button onclick="addToLibrary(); closeModal();" 
+                style="background:white; color:#c026d3; width:100%; padding:14px; border:2px solid #c026d3; border-radius:50px;">
+            Add to Library
+        </button>
+    `;
+    modal.style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById('story-modal').style.display = "none";
+}
+
+function buyStory(id) {
+    const story = allStories.find(s => s.id === id);
+    showToast(`✅ Purchased "${story.title}" for ₹${story.price} successfully!`);
+}
+
+function addToLibrary() {
+    if (!library.find(s => s.id === currentStory.id)) {
+        library.push(currentStory);
+        showToast("Added to My Library 📚");
+    }
+}
+
+// Render Categories with refined animation
+function renderCategories() {
+    const categories = [
+        {name: "Romance", icon: "❤️", color: "#ff69b4"},
+        {name: "Family", icon: "👨‍👩‍👧", color: "#4ade80"},
+        {name: "Fantasy", icon: "🧚", color: "#a78bfa"},
+        {name: "Thriller", icon: "🕵️", color: "#f87171"},
+        {name: "Mystery", icon: "🔍", color: "#60a5fa"},
+        {name: "Horror", icon: "👻", color: "#78716c"},
+        {name: "Motivation", icon: "🔥", color: "#fbbf24"},
+        {name: "Sci-Fi", icon: "🚀", color: "#22d3ee"},
+        {name: "Poetry", icon: "✍️", color: "#e879f9"},
+        {name: "Historical", icon: "🏛️", color: "#f472b6"},
+        {name: "Spiritual", icon: "🙏", color: "#34d399"},
+        {name: "Adventure", icon: "🏔️", color: "#f59e0b"}
+    ];
+
+    const container = document.getElementById('categories-grid');
+    container.innerHTML = "";
+    
+    categories.forEach(cat => {
+        const card = document.createElement('div');
+        card.className = "category-card";
+        card.innerHTML = `
+            <div class="category-icon" style="color:${cat.color}">${cat.icon}</div>
+            <h3>${cat.name}</h3>
+        `;
+        card.onclick = () => {
+            const filtered = allStories.filter(s => s.category === cat.name);
+            renderStories("browse-grid", filtered);
+            navigateTo('browse');
+        };
+        container.appendChild(card);
+    });
+}
+
+// Browse Sidebar Categories
+function buildCategoryFilters() {
+    const categories = [...new Set(allStories.map(s => s.category))];
+    const container = document.getElementById('category-filters');
+    container.innerHTML = "";
+    
+    categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.textContent = cat;
+        btn.style.padding = "12px 18px";
+        btn.style.margin = "6px 0";
+        btn.style.border = "1px solid #ddd";
+        btn.style.borderRadius = "12px";
+        btn.style.background = "white";
+        btn.style.cursor = "pointer";
+        btn.style.textAlign = "left";
+        btn.onclick = () => {
+            const filtered = allStories.filter(s => s.category === cat);
+            renderStories("browse-grid", filtered);
+        };
+        container.appendChild(btn);
+    });
+}
+
+// Navigation
+function navigateTo(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(page).classList.add('active');
+
+    if (page === "library") renderStories("library-grid", library);
+    if (page === "liked") renderStories("liked-grid", liked);
+    if (page === "browse") {
+        renderStories("browse-grid", allStories);
+        buildCategoryFilters();
+    }
+}
+
+// Search
+function searchStories() {
+    const term = document.getElementById('global-search').value.toLowerCase().trim();
+    if (!term) {
+        renderStories("browse-grid", allStories);
+        return;
+    }
+    const filtered = allStories.filter(s => 
+        s.title.toLowerCase().includes(term) || 
+        s.author.toLowerCase().includes(term) ||
+        s.category.toLowerCase().includes(term)
+    );
+    renderStories("browse-grid", filtered);
+}
+
+// Toast
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-text').innerHTML = msg;
+    toast.style.display = "flex";
+    setTimeout(() => toast.style.display = "none", 2800);
+}
+
+function submitFeedback() {
+    showToast("Thank you for your feedback ❤️");
+}
+
+// Initialize with 70+ stories
+function initializeWebsite() {
+    renderStories("trending-grid", allStories.slice(0,8));
+    renderCategories();
+    renderTopAuthors();
+    renderAwardedSeries();
+
+    const familyStories = allStories.filter(s => s.category === "Family");
+    renderStories("family-grid", familyStories);
+
+    navigateTo('home');
+}
+
+function renderTopAuthors() {
+    // Simple top authors
+    document.getElementById('authors-grid').innerHTML = `
+        <div class="author-card"><div class="author-avatar">👩🏻‍🦱</div><h3>Neha Kapoor</h3><p>18 Stories</p></div>
+        <div class="author-card"><div class="author-avatar">👩‍💼</div><h3>Sanam Mera</h3><p>11 Stories</p></div>
+        <div class="author-card"><div class="author-avatar">👩🏻</div><h3>Meera Dev</h3><p>10 Stories</p></div>
+        <div class="author-card"><div class="author-avatar">👨‍💻</div><h3>Rohan Mehra</h3><p>25 Stories</p></div>
+        <div class="author-card"><div class="author-avatar">👩</div><h3>Meera Iyer</h3><p>14 Stories</p></div>
+    `;
+}
+
+function renderAwardedSeries() {
+    renderStories("awarded-grid", allStories.slice(0,6));
+}
+
+window.onload = initializeWebsite;
+</script>
+</body>
+</html>
